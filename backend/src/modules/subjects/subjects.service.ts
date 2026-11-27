@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma, Subject } from "@prisma/client";
 import { SubjectDto } from "@scholarbase/shared-types";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -56,6 +56,19 @@ export class SubjectsService {
   async remove(id: string): Promise<void> {
     await this.findOne(id);
     await this.prisma.subject.delete({ where: { id } });
+  }
+
+  /** Move every paper and note from `id` onto `targetId`, then delete `id`. */
+  async merge(id: string, targetId: string): Promise<SubjectDto> {
+    if (id === targetId) throw new BadRequestException("Cannot merge a subject into itself.");
+    await this.findOne(id);
+    const target = await this.findOne(targetId);
+    await this.prisma.$transaction([
+      this.prisma.questionPaper.updateMany({ where: { subjectId: id }, data: { subjectId: targetId } }),
+      this.prisma.note.updateMany({ where: { subjectId: id }, data: { subjectId: targetId } }),
+      this.prisma.subject.delete({ where: { id } }),
+    ]);
+    return target;
   }
 
   private toDto(row: Subject): SubjectDto {

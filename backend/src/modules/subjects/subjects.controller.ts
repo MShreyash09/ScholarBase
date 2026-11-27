@@ -17,6 +17,7 @@ import { SubjectsService } from "./subjects.service";
 import { CreateSubjectBodyDto } from "./dto/create-subject.dto";
 import { UpdateSubjectBodyDto } from "./dto/update-subject.dto";
 import { FindSubjectsQueryDto } from "./dto/find-subjects-query.dto";
+import { MergeSubjectBodyDto } from "./dto/merge-subject.dto";
 
 @Controller("subjects")
 export class SubjectsController {
@@ -44,6 +45,12 @@ export class SubjectsController {
   @Patch(":id")
   update(@Param("id") id: string, @Body() dto: UpdateSubjectBodyDto): Promise<SubjectDto> {
     return this.subjectsService.update(id, dto);
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Post(":id/merge")
+  merge(@Param("id") id: string, @Body() dto: MergeSubjectBodyDto): Promise<SubjectDto> {
+    return this.subjectsService.merge(id, dto.targetId);
   }
 
   @Roles(UserRole.ADMIN)

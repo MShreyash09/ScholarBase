@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AdminStudyRooms } from "@/components/study-room/AdminStudyRooms";
+import { AdminSubjects } from "@/components/admin/AdminSubjects";
 import {
   SubjectCombobox,
   type SubjectComboboxHandle,
@@ -242,6 +243,10 @@ export function AdminPage() {
             Add
           </Button>
         </form>
+      </Section>
+
+      <Section title="Manage subjects">
+        <AdminSubjects />
       </Section>
 
       <Section title="Add exam type">
