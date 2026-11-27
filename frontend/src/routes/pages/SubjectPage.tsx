@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Eye, Download, Lock } from "lucide-react";
 import {
+  DEPARTMENTS,
   EXAM_TYPE_LABELS,
   type FileViewUrlDto,
   type QuestionPaperDto,
@@ -22,7 +23,7 @@ import { DocumentViewer } from "@/components/DocumentViewer";
 type ViewerKind = "paper" | "note";
 
 export function SubjectPage() {
-  const { subjectId } = useParams<{ subjectId: string }>();
+  const { subjectId, yearNumber } = useParams<{ subjectId: string; yearNumber: string }>();
   const { isAuthenticated } = useAuth();
   // Passed to /login so the student lands back on this subject after signing in.
   const location = useLocation();
@@ -108,8 +109,33 @@ export function SubjectPage() {
     window.location.href = url;
   };
 
+  const department = DEPARTMENTS.find((d) => d.code === subject?.department);
+
   return (
     <div>
+      {department && (
+        <p className="mb-1 text-sm text-foreground-muted">
+          <Link to={`/departments/${department.code}`} className="hover:underline">
+            {department.label}
+          </Link>{" "}
+          /{" "}
+          <Link to={`/departments/${department.code}/years/${yearNumber}`} className="hover:underline">
+            Year {yearNumber}
+          </Link>
+          {subject?.semester && (
+            <>
+              {" "}/{" "}
+              <Link
+                to={`/departments/${department.code}/years/${yearNumber}/semesters/${subject.semester}`}
+                className="hover:underline"
+              >
+                Semester {subject.semester}
+              </Link>
+            </>
+          )}{" "}
+          / <span className="text-foreground">{subject?.name}</span>
+        </p>
+      )}
       <h1 className="mb-1 text-3xl">{subject?.name ?? "Subject"}</h1>
       <p className="mb-8 text-foreground-muted">{subject?.code}</p>
 
